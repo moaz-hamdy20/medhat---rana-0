@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دعوة فرح رنا و مدحت</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e3d6c3;color:#5e4a35;font-family:'Amiri',serif;text-align:center}
+main{max-width:430px;margin:auto;background:#f7f1e7}
+svg{display:block;width:100%;height:100%}
+.card{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden}
+.card>svg{position:absolute;inset:0}
+.text{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 50px;gap:6px}
+.text>*{opacity:0;transform:translateY(18px);transition:1.2s}
+.show .text>*{opacity:1;transform:none}
+.show .text>:nth-child(2){transition-delay:.3s}.show .text>:nth-child(3){transition-delay:.6s}
+.show .text>:nth-child(4){transition-delay:.9s}.show .text>:nth-child(5){transition-delay:1.2s}
+.show .text>:nth-child(6){transition-delay:1.5s}
+h1{font:400 24px 'Lalezar'}
+.names{font:400 62px/1.35 'Aref Ruqaa'}
+.names small{display:block;font-size:24px}
+.date{font-size:30px}
+#palace{width:100%;max-width:290px;height:auto;aspect-ratio:2/1}
+.hall{font:400 27px 'Lalezar'}
+#cover{position:fixed;inset:0;margin:auto;width:100%;max-width:430px;z-index:5;border:0;background:none;overflow:hidden;cursor:pointer}
+.flap{position:absolute;inset:0;transition:transform 1.6s ease}
+.flap{filter:drop-shadow(0 0 7px #6f5a4066)}
+.flap svg{position:absolute;inset:0}
+.t svg{clip-path:polygon(0 0,100% 0,50% 50%)}
+.b svg{clip-path:polygon(0 100%,100% 100%,50% 50%)}
+.r svg{clip-path:polygon(100% 0,100% 100%,50% 50%)}
+.l svg{clip-path:polygon(0 0,0 100%,50% 50%)}
+.seal{position:absolute;top:50%;left:50%;translate:-50% -50%;width:108px;height:148px;border-radius:50%;background:#dcc8a8;border:9px solid #e8d9bf;box-shadow:0 7px 16px #0005,inset 0 2px 8px #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 27px 'Aref Ruqaa';color:#7d6245;transition:opacity .5s}
+.open .t{transform:translateY(-105%)}.open .b{transform:translateY(105%)}
+.open .r{transform:translateX(105%)}.open .l{transform:translateX(-105%)}
+.open .seal{opacity:0}
+#cover.gone{visibility:hidden}
+#sound{position:fixed;top:14px;left:max(14px,calc(50% - 201px));z-index:6;width:48px;height:48px;border-radius:50%;border:0;background:#f5ede0;color:#8a6d48;font-size:26px;box-shadow:0 2px 8px #0003}
+.count{background:#8c7355;color:#fff;padding:50px 12px}
+.count h2{font:400 28px 'Lalezar';margin-bottom:18px}
+#timer{display:flex;justify-content:center;gap:24px}
+#timer b{display:block;font-size:32px}
+</style>
+</head>
+<body>
+<button id="sound" aria-label="تشغيل أو إيقاف الموسيقى">♫</button>
+<button id="cover" aria-label="افتح الدعوة">
+  <div class="flap r"><svg></svg></div><div class="flap l"><svg></svg></div>
+  <div class="flap b"><svg></svg></div><div class="flap t"><svg></svg></div>
+  <div class="seal"><span>❦</span><span>ر &amp; م</span><span>❦</span></div>
+</button>
+<main>
+  <section class="card">
+    <svg id="frame" viewBox="0 0 400 860" preserveAspectRatio="none"></svg>
+    <div class="text">
+      <h1>بمباركة عائلتينا</h1>
+      <div class="names">رنا<small>&amp;</small>مدحت</div>
+      <div class="date" dir="ltr">1 . 1 . 2021</div>
+      <svg id="palace" viewBox="0 0 240 120"></svg>
+      <div class="hall">قاعة ام العروسه</div>
+    </div>
+  </section>
+  <section class="count"><h2 id="label"></h2><div id="timer"></div></section>
+</main>
+<audio id="music" src="music.mp3" loop></audio>
+<script>
+const $ = q => document.querySelector(q);
+let seed = 7;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const pearl = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf4" stroke="#cdb999"/>`;
+const flower = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(${rnd() * 60})" fill="#fbf6ec" stroke="#c4ae8c">` +
+  [0, 60, 120, 180, 240, 300].map(a => `<ellipse cy="-9" rx="4.5" ry="9" transform="rotate(${a})"/>`).join('') +
+  `<circle r="4"/></g>`;
+
+// خامة الظرف: ورد ولولي وتل وشرائط دانتيل
+let art = '<rect width="400" height="860" fill="#dfcdb0"/>';
+for (let y = 20; y < 860; y += 52)
+  for (let x = 20; x < 400; x += 52)
+    art += flower(x + rnd() * 20 - 10, y + rnd() * 20 - 10, .7 + rnd() * .6) + pearl(x + 26, y + 24, 3);
+for (let a = 0; a < 360; a += 4)
+  if (Math.abs(Math.cos(a * Math.PI / 180)) > .7)
+    art += `<path d="M200 430L${200 + 460 * Math.cos(a * Math.PI / 180)} ${430 + 460 * Math.sin(a * Math.PI / 180)}" stroke="#fff" stroke-width="${2 + rnd() * 7}" opacity=".35"/>`;
+for (const [x, y] of [[0, 0], [400, 0], [0, 860], [400, 860]])
+  for (let i = 0; i < .93; i += .045) {
+    const px = x + (200 - x) * i, py = y + (430 - y) * i;
+    art += `<circle cx="${px}" cy="${py}" r="17" fill="#f6efe2" stroke="#bda582" stroke-dasharray="4 3"/>` + flower(px, py, .9);
+  }
+document.querySelectorAll('.flap svg').forEach(s => {
+  s.setAttribute('viewBox', '0 0 400 860');
+  s.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  s.innerHTML = art;
+});
+
+// برواز الكارت
+const half = 'C230 85 285 60 310 115C365 125 345 200 368 240C345 300 385 360 368 430';
+const shape = `M200 45${half}C385 500 345 560 368 620C345 660 365 735 310 745C285 800 230 775 200 815C170 775 115 800 90 745C35 735 55 660 32 620C55 560 15 500 32 430C15 360 55 300 32 240C55 200 35 125 90 115C115 60 170 85 200 45Z`;
+let frame = '<rect width="400" height="860" fill="#dccaad"/>';
+for (let y = 10; y < 870; y += 34)
+  for (let x = 8; x < 410; x += 34)
+    frame += flower(x + rnd() * 12, y + rnd() * 12, .6 + rnd() * .6);
+frame += `<path d="${shape}" fill="#f7f1e7" stroke="#fbf6ec" stroke-width="20"/>
+  <path d="${shape}" fill="none" stroke="#fffaf4" stroke-width="30" stroke-linecap="round" stroke-dasharray="1 17"/>
+  <path d="${shape}" fill="none" stroke="#bda582" stroke-width="2"/>`;
+for (const [x, y] of [[200, 75], [55, 330], [350, 300], [65, 560], [340, 590], [200, 780]])
+  frame += pearl(x, y, 6);
+$('#frame').innerHTML = frame;
+
+// رسمة القصر (ستايل حفر كلاسيك)
+let p = '';
+const line = (d, w = .7, fill = 'none') => p += `<path d="${d}" fill="${fill}" stroke="#7d6245" stroke-width="${w}"/>`;
+const tree = (x, base, h, w) => {
+  for (let i = 0; i < 90; i++) {
+    const t = rnd(), y = base - h + t * h, half = w * Math.sin(Math.PI * (.08 + t * .84));
+    line(`M${x + (rnd() - .5) * 2 * half} ${y}q2 -4 4 0`, .6);
+  }
+  line(`M${x} ${base}V${base - h * .8}`);
+};
+// سما وتلال
+line('M20 30q15-8 30-2q12-9 28 0M160 20q18-10 34 0q14-4 26 4M0 72Q25 52 55 70M185 70Q212 48 240 68', .4);
+tree(22, 90, 66, 8); tree(38, 90, 45, 6); tree(214, 90, 60, 8); tree(8, 92, 32, 12); tree(229, 92, 35, 12);
+// المبنى: جناحين وصرح في النص
+line('M50 90V46H92V90ZM148 90V46H190V90ZM92 90V36H148V90Z', .9, '#f7f1e7');
+line('M47 46H93M147 46H193M89 36H151M92 36L120 20L148 36M50 67H190M92 52H148');
+for (let x = 50; x <= 190; x += 4) if (x < 92 || x > 148) line(`M${x} 46v-5`, .5);
+line('M50 41H92M148 41H190M116 31a4 4 0 1 0 8 0a4 4 0 1 0-8 0');
+for (const x of [55, 67, 79, 154, 166, 178, 98, 114, 130])
+  for (const y of [63, 85]) {
+    const w = x > 92 && x < 148 ? 12 : 8;
+    line(`M${x} ${y}v-10q${w / 2}-7 ${w} 0v10ZM${x + w / 2} ${y}v-14M${x} ${y - 7}h${w}`, .6);
+  }
+for (let x = 100; x < 145; x += 14) line(`M${x} 49v-9h7v9Z`, .6);
+// سلم وسور وشجيرات
+for (let i = 0; i < 4; i++) line(`M${106 - i * 5} ${91 + i * 3}H${134 + i * 5}`);
+line('M20 94H88M152 94H220M20 100H88M152 100H220');
+for (let x = 22; x < 222; x += 4) if (x < 88 || x > 152) line(`M${x} 94v6`, .5);
+for (let x = 26; x < 215; x += 13) if (x < 84 || x > 150) tree(x, 93, 9, 6);
+// المية والانعكاس والمركب
+for (let i = 0; i < 110; i++) {
+  const y = 103 + rnd() * 16, x = 12 + rnd() * 200;
+  line(`M${x} ${y}h${4 + rnd() * 16}`, .4);
+}
+line('M178 111q11 7 24 0ZM189 111v-7l4 4', .8, '#f7f1e7');
+$('#palace').innerHTML = p;
+
+// لو فيه صورة palace.png في الفولدر هتتعرض بدل الرسمة
+const img = new Image();
+img.onload = () => $('#palace').innerHTML = '<image href="palace.png" width="240" height="120"/>';
+img.src = 'palace.png';
+
+const music = $('#music');
+document.body.style.overflow = 'hidden';
+$('#sound').onclick = () => music.paused ? music.play().catch(() => {}) : music.pause();
+$('#cover').onclick = () => {
+  $('#cover').classList.add('open');
+  music.play().catch(() => {});
+  setTimeout(() => $('.card').classList.add('show'), 800);
+  setTimeout(() => { $('#cover').classList.add('gone'); document.body.style.overflow = ''; }, 1700);
+};
+
+const wedding = new Date(2021, 0, 1, 19);
+function tick() {
+  const diff = wedding - Date.now(), s = Math.floor(Math.abs(diff) / 1000);
+  $('#label').textContent = diff > 0 ? 'باقي على الفرح' : 'مر على فرحنا';
+  $('#timer').innerHTML = [[s / 86400, 'يوم'], [s / 3600 % 24, 'ساعة'], [s / 60 % 60, 'دقيقة'], [s % 60, 'ثانية']]
+    .map(([n, t]) => `<div><b>${Math.floor(n)}</b>${t}</div>`).join('');
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
